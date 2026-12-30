@@ -18,7 +18,8 @@ namespace Clinic_System_HCI
 
         private void btnAppointments_Click(object sender, EventArgs e)
         {
-
+            using var form = new AppointmentsForm();
+            form.ShowDialog();
         }
 
         private void btnPayments_Click(object sender, EventArgs e)
@@ -32,8 +33,14 @@ namespace Clinic_System_HCI
         }
 
         private void btnDoctors_Click(object sender, EventArgs e)
+           
         {
             using var form = new DoctorsForm();
+            form.ShowDialog();
+        }
+        private void btnPatients_Click(object sender, EventArgs e)
+        {
+            using var form = new PatientsForm();
             form.ShowDialog();
         }
     }

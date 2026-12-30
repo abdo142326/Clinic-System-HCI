@@ -54,6 +54,7 @@
             btnPatients.TabIndex = 1;
             btnPatients.Text = "Patients";
             btnPatients.UseVisualStyleBackColor = true;
+            btnPatients.Click += btnPatients_Click;
             // 
             // btnDepartments
             // 

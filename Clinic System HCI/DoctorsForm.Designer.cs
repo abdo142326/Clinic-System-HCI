@@ -44,10 +44,11 @@
             // 
             // lblSearch
             // 
+            lblSearch.AutoSize = true;
             lblSearch.Location = new Point(20, 15);
             lblSearch.Name = "lblSearch";
+            lblSearch.Size = new Size(53, 20);
             lblSearch.TabIndex = 0;
-            lblSearch.AutoSize = true;
             lblSearch.Text = "Search";
             // 
             // txtSearch
@@ -59,35 +60,37 @@
             // 
             // lblFilterDepartment
             // 
+            lblFilterDepartment.AutoSize = true;
             lblFilterDepartment.Location = new Point(300, 15);
             lblFilterDepartment.Name = "lblFilterDepartment";
+            lblFilterDepartment.Size = new Size(89, 20);
             lblFilterDepartment.TabIndex = 2;
-            lblFilterDepartment.AutoSize = true;
             lblFilterDepartment.Text = "Department";
             // 
             // cmbFilterDepartment
             // 
+            cmbFilterDepartment.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbFilterDepartment.Location = new Point(300, 38);
             cmbFilterDepartment.Name = "cmbFilterDepartment";
             cmbFilterDepartment.Size = new Size(230, 28);
             cmbFilterDepartment.TabIndex = 3;
-            cmbFilterDepartment.DropDownStyle = ComboBoxStyle.DropDownList;
             // 
             // lblMaxFee
             // 
+            lblMaxFee.AutoSize = true;
             lblMaxFee.Location = new Point(550, 15);
             lblMaxFee.Name = "lblMaxFee";
+            lblMaxFee.Size = new Size(62, 20);
             lblMaxFee.TabIndex = 4;
-            lblMaxFee.AutoSize = true;
             lblMaxFee.Text = "Max fee";
             // 
             // nudMaxFee
             // 
             nudMaxFee.Location = new Point(550, 38);
+            nudMaxFee.Maximum = new decimal(new int[] { 10000, 0, 0, 0 });
             nudMaxFee.Name = "nudMaxFee";
             nudMaxFee.Size = new Size(150, 27);
             nudMaxFee.TabIndex = 5;
-            nudMaxFee.Maximum = new decimal(new int[] { 10000, 0, 0, 0 });
             nudMaxFee.Value = new decimal(new int[] { 10000, 0, 0, 0 });
             // 
             // btnReset
@@ -101,25 +104,26 @@
             // 
             // dgvDoctors
             // 
-            dgvDoctors.Location = new Point(20, 85);
-            dgvDoctors.Name = "dgvDoctors";
-            dgvDoctors.Size = new Size(844, 300);
-            dgvDoctors.TabIndex = 7;
             dgvDoctors.AllowUserToAddRows = false;
             dgvDoctors.AllowUserToDeleteRows = false;
             dgvDoctors.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvDoctors.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvDoctors.Location = new Point(20, 85);
             dgvDoctors.MultiSelect = false;
+            dgvDoctors.Name = "dgvDoctors";
             dgvDoctors.ReadOnly = true;
             dgvDoctors.RowHeadersWidth = 51;
             dgvDoctors.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvDoctors.Size = new Size(844, 300);
+            dgvDoctors.TabIndex = 7;
             // 
             // lblName
             // 
+            lblName.AutoSize = true;
             lblName.Location = new Point(20, 405);
             lblName.Name = "lblName";
+            lblName.Size = new Size(49, 20);
             lblName.TabIndex = 8;
-            lblName.AutoSize = true;
             lblName.Text = "Name";
             // 
             // txtName
@@ -131,10 +135,11 @@
             // 
             // lblPhone
             // 
+            lblPhone.AutoSize = true;
             lblPhone.Location = new Point(290, 405);
             lblPhone.Name = "lblPhone";
+            lblPhone.Size = new Size(50, 20);
             lblPhone.TabIndex = 10;
-            lblPhone.AutoSize = true;
             lblPhone.Text = "Phone";
             // 
             // txtPhone
@@ -146,69 +151,71 @@
             // 
             // lblFee
             // 
+            lblFee.AutoSize = true;
             lblFee.Location = new Point(490, 405);
             lblFee.Name = "lblFee";
+            lblFee.Size = new Size(32, 20);
             lblFee.TabIndex = 12;
-            lblFee.AutoSize = true;
             lblFee.Text = "Fee";
             // 
             // nudFee
             // 
+            nudFee.DecimalPlaces = 2;
             nudFee.Location = new Point(490, 428);
+            nudFee.Maximum = new decimal(new int[] { 10000, 0, 0, 0 });
             nudFee.Name = "nudFee";
             nudFee.Size = new Size(130, 27);
             nudFee.TabIndex = 13;
-            nudFee.Maximum = new decimal(new int[] { 10000, 0, 0, 0 });
-            nudFee.DecimalPlaces = 2;
             // 
             // lblDepartment
             // 
+            lblDepartment.AutoSize = true;
             lblDepartment.Location = new Point(640, 405);
             lblDepartment.Name = "lblDepartment";
+            lblDepartment.Size = new Size(89, 20);
             lblDepartment.TabIndex = 14;
-            lblDepartment.AutoSize = true;
             lblDepartment.Text = "Department";
             // 
             // cmbDepartment
             // 
+            cmbDepartment.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbDepartment.Location = new Point(640, 428);
             cmbDepartment.Name = "cmbDepartment";
             cmbDepartment.Size = new Size(224, 28);
             cmbDepartment.TabIndex = 15;
-            cmbDepartment.DropDownStyle = ComboBoxStyle.DropDownList;
             // 
             // btnAdd
             // 
             btnAdd.Location = new Point(20, 490);
             btnAdd.Name = "btnAdd";
-            btnAdd.Size = new Size(110, 35);
+            btnAdd.Size = new Size(207, 35);
             btnAdd.TabIndex = 16;
             btnAdd.Text = "Add";
             btnAdd.UseVisualStyleBackColor = true;
             // 
             // btnUpdate
             // 
-            btnUpdate.Location = new Point(145, 490);
+            btnUpdate.Location = new Point(233, 490);
             btnUpdate.Name = "btnUpdate";
-            btnUpdate.Size = new Size(110, 35);
+            btnUpdate.Size = new Size(207, 35);
             btnUpdate.TabIndex = 17;
             btnUpdate.Text = "Update";
             btnUpdate.UseVisualStyleBackColor = true;
             // 
             // btnDelete
             // 
-            btnDelete.Location = new Point(270, 490);
+            btnDelete.Location = new Point(446, 490);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(110, 35);
+            btnDelete.Size = new Size(207, 35);
             btnDelete.TabIndex = 18;
             btnDelete.Text = "Delete";
             btnDelete.UseVisualStyleBackColor = true;
             // 
             // btnClear
             // 
-            btnClear.Location = new Point(395, 490);
+            btnClear.Location = new Point(659, 490);
             btnClear.Name = "btnClear";
-            btnClear.Size = new Size(110, 35);
+            btnClear.Size = new Size(207, 35);
             btnClear.TabIndex = 19;
             btnClear.Text = "Clear";
             btnClear.UseVisualStyleBackColor = true;
