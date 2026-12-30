@@ -1,4 +1,4 @@
-namespace Clinic_System_HCI
+﻿namespace Clinic_System_HCI
 {
     public partial class MainForm : Form
     {
@@ -13,7 +13,8 @@ namespace Clinic_System_HCI
 
         private void btnDepartments_Click(object sender, EventArgs e)
         {
-
+            using var form = new DepartmentsForm();
+            form.ShowDialog();
         }
 
         private void btnAppointments_Click(object sender, EventArgs e)
@@ -24,12 +25,14 @@ namespace Clinic_System_HCI
 
         private void btnPayments_Click(object sender, EventArgs e)
         {
-
+            using var form = new PaymentsForm();
+            form.ShowDialog();
         }
 
         private void btnReports_Click(object sender, EventArgs e)
         {
-
+            using var form = new ReportsForm();
+            form.ShowDialog();
         }
 
         private void btnDoctors_Click(object sender, EventArgs e)
