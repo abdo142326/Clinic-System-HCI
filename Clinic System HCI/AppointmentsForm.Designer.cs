@@ -144,7 +144,6 @@
             lblAppointmentDate.Size = new Size(136, 20);
             lblAppointmentDate.TabIndex = 8;
             lblAppointmentDate.Text = "Appointment Date:";
-            lblAppointmentDate.Click += lblAppointmentDate_Click;
             // 
             // dtpAppointmentDate
             // 
@@ -341,7 +340,7 @@
             Controls.Add(lblSearch);
             Controls.Add(dgvAppointments);
             Name = "AppointmentsForm";
-            StartPosition = FormStartPosition.CenterScreen;
+            StartPosition = FormStartPosition.CenterParent;
             Text = "Appointments";
             ((System.ComponentModel.ISupportInitialize)dgvAppointments).EndInit();
             ResumeLayout(false);

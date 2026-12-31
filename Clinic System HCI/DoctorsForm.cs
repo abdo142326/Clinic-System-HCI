@@ -27,8 +27,6 @@ namespace Clinic_System_HCI
         {
             LoadDoctors();
             LoadDepartments();
-            ApplyFilters();
-
         }
 
         private void LoadDoctors()
@@ -49,6 +47,7 @@ namespace Clinic_System_HCI
                 dgvDoctors.DataSource = table;
                 dgvDoctors.Columns["DoctorID"]!.Visible = false;
                 dgvDoctors.Columns["DepartmentID"]!.Visible = false;
+                ApplyFilters();
             }
             catch (Exception ex)
             {
@@ -249,7 +248,7 @@ namespace Clinic_System_HCI
 
             string search = txtSearch.Text.Trim();
             if (search != "")
-                filter += $" AND FullName LIKE '%{EscapeSearch(search)}%'";
+                filter += $" AND FullName LIKE '%{Db.EscapeSearch(search)}%'";
 
             if (cmbFilterDepartment.SelectedValue is int departmentId && departmentId > 0)
                 filter += $" AND DepartmentID = {departmentId}";
@@ -257,22 +256,10 @@ namespace Clinic_System_HCI
             table.DefaultView.RowFilter = filter;
         }
 
-        private static string EscapeSearch(string text)
-        {
-            var result = new System.Text.StringBuilder();
-            foreach (char c in text)
-            {
-                if (c == '\'') result.Append("''");
-                else if (c is '[' or ']' or '%' or '*') result.Append('[').Append(c).Append(']');
-                else result.Append(c);
-            }
-            return result.ToString();
-        }
-
         private void btnReset_Click(object? sender, EventArgs e)
         {
             txtSearch.Clear();
-            cmbFilterDepartment.SelectedIndex = 0;
+            if (cmbFilterDepartment.Items.Count > 0) cmbFilterDepartment.SelectedIndex = 0;
             nudMaxFee.Value = nudMaxFee.Maximum;
         }
     }

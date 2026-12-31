@@ -56,9 +56,9 @@
             lblTotal.Text = "Total revenue:";
             lblDoctors.Location = new Point(20, 115);
             lblDoctors.Name = "lblDoctors";
-            lblDoctors.Size = new Size(300, 24);
+            lblDoctors.Size = new Size(400, 24);
             lblDoctors.TabIndex = 6;
-            lblDoctors.Text = "Appointments per doctor";
+            lblDoctors.Text = "Appointments per doctor (without cancelled)";
             lstDoctors.Location = new Point(20, 145);
             lstDoctors.Name = "lstDoctors";
             lstDoctors.Size = new Size(560, 284);

@@ -104,6 +104,7 @@
             // txtFullName
             // 
             txtFullName.Location = new Point(20, 428);
+            txtFullName.MaxLength = 100;
             txtFullName.Name = "txtFullName";
             txtFullName.Size = new Size(204, 27);
             txtFullName.TabIndex = 5;
@@ -116,11 +117,11 @@
             lblPhone.Size = new Size(53, 20);
             lblPhone.TabIndex = 6;
             lblPhone.Text = "Phone:";
-            lblPhone.Click += lblPhone_Click;
             // 
             // txtPhone
             // 
             txtPhone.Location = new Point(465, 428);
+            txtPhone.MaxLength = 20;
             txtPhone.Name = "txtPhone";
             txtPhone.Size = new Size(180, 27);
             txtPhone.TabIndex = 7;
@@ -133,13 +134,11 @@
             lblDateOfBirth.Size = new Size(99, 20);
             lblDateOfBirth.TabIndex = 8;
             lblDateOfBirth.Text = "Date Of Birth:";
-            lblDateOfBirth.Click += lblDateOfBirth_Click;
             // 
             // dtpDateOfBirth
             // 
             dtpDateOfBirth.Format = DateTimePickerFormat.Short;
             dtpDateOfBirth.Location = new Point(279, 428);
-            dtpDateOfBirth.MaxDate = new DateTime(2026, 12, 31, 0, 0, 0, 0);
             dtpDateOfBirth.Name = "dtpDateOfBirth";
             dtpDateOfBirth.Size = new Size(131, 27);
             dtpDateOfBirth.TabIndex = 9;
@@ -239,6 +238,7 @@
             Controls.Add(txtSearch);
             Controls.Add(lblSearch);
             Name = "PatientsForm";
+            StartPosition = FormStartPosition.CenterParent;
             Text = "Patients";
             ((System.ComponentModel.ISupportInitialize)dgvPatients).EndInit();
             grpGender.ResumeLayout(false);

@@ -34,6 +34,11 @@
             btnAppointments = new Button();
             btnPayments = new Button();
             btnReports = new Button();
+            lblOverview = new Label();
+            lblDoctorCount = new Label();
+            lblPatientCount = new Label();
+            lblTodayAppointments = new Label();
+            lblMonthRevenue = new Label();
             SuspendLayout();
             // 
             // btnDoctors
@@ -96,21 +101,73 @@
             btnReports.UseVisualStyleBackColor = true;
             btnReports.Click += btnReports_Click;
             // 
+            // lblOverview
+            // 
+            lblOverview.AutoSize = true;
+            lblOverview.Font = new Font("Segoe UI", 14F);
+            lblOverview.Location = new Point(200, 20);
+            lblOverview.Name = "lblOverview";
+            lblOverview.TabIndex = 6;
+            lblOverview.Text = "Clinic overview";
+            // 
+            // lblDoctorCount
+            // 
+            lblDoctorCount.AutoSize = true;
+            lblDoctorCount.Font = new Font("Segoe UI", 11F);
+            lblDoctorCount.Location = new Point(200, 80);
+            lblDoctorCount.Name = "lblDoctorCount";
+            lblDoctorCount.TabIndex = 7;
+            lblDoctorCount.Text = "Doctors: -";
+            // 
+            // lblPatientCount
+            // 
+            lblPatientCount.AutoSize = true;
+            lblPatientCount.Font = new Font("Segoe UI", 11F);
+            lblPatientCount.Location = new Point(200, 125);
+            lblPatientCount.Name = "lblPatientCount";
+            lblPatientCount.TabIndex = 8;
+            lblPatientCount.Text = "Patients: -";
+            // 
+            // lblTodayAppointments
+            // 
+            lblTodayAppointments.AutoSize = true;
+            lblTodayAppointments.Font = new Font("Segoe UI", 11F);
+            lblTodayAppointments.Location = new Point(200, 170);
+            lblTodayAppointments.Name = "lblTodayAppointments";
+            lblTodayAppointments.TabIndex = 9;
+            lblTodayAppointments.Text = "Today's appointments: -";
+            // 
+            // lblMonthRevenue
+            // 
+            lblMonthRevenue.AutoSize = true;
+            lblMonthRevenue.Font = new Font("Segoe UI", 11F);
+            lblMonthRevenue.Location = new Point(200, 215);
+            lblMonthRevenue.Name = "lblMonthRevenue";
+            lblMonthRevenue.TabIndex = 10;
+            lblMonthRevenue.Text = "This month's revenue: -";
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(600, 360);
             Controls.Add(btnReports);
             Controls.Add(btnPayments);
             Controls.Add(btnAppointments);
             Controls.Add(btnDepartments);
             Controls.Add(btnPatients);
             Controls.Add(btnDoctors);
+            Controls.Add(lblOverview);
+            Controls.Add(lblDoctorCount);
+            Controls.Add(lblPatientCount);
+            Controls.Add(lblTodayAppointments);
+            Controls.Add(lblMonthRevenue);
             Name = "MainForm";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "Clinic System";
             Load += Form1_Load;
             ResumeLayout(false);
+            PerformLayout();
         }
 
         #endregion
@@ -121,5 +178,10 @@
         private Button btnAppointments;
         private Button btnPayments;
         private Button btnReports;
+        private Label lblOverview;
+        private Label lblDoctorCount;
+        private Label lblPatientCount;
+        private Label lblTodayAppointments;
+        private Label lblMonthRevenue;
     }
 }

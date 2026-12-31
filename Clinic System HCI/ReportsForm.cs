@@ -40,6 +40,7 @@ namespace Clinic_System_HCI
                       FROM Appointments a
                       JOIN Doctors d ON d.DoctorID = a.DoctorID
                       WHERE a.AppointmentDate >= @from AND a.AppointmentDate < @to
+                        AND a.Status <> 'Cancelled'
                       GROUP BY d.DoctorID, d.FullName
                       ORDER BY Total DESC", conn);
                 countCmd.Parameters.AddWithValue("@from", from);

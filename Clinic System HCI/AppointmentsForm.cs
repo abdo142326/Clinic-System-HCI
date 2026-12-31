@@ -1,369 +1,301 @@
-﻿using System;
+﻿using System.Data;
+using System.Globalization;
 using Microsoft.Data.SqlClient;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
 
 namespace Clinic_System_HCI
 {
     public partial class AppointmentsForm : Form
     {
+        private int selectedAppointmentId = 0;
+
         public AppointmentsForm()
         {
             InitializeComponent();
 
-            cmbStatus.Items.Add("Scheduled");
-            cmbStatus.Items.Add("Completed");
-            cmbStatus.Items.Add("Cancelled");
-
-            cmbStatus.SelectedIndex = 0;
-
-            LoadPatients();
-            LoadDoctors();
-            cmbFilterDoctor.Items.Add("All Doctors");
-            LoadFilterDoctors();
-            cmbFilterDoctor.SelectedIndex = 0;
-
-            cmbFilterStatus.Items.Add("All Statuses");
-            cmbFilterStatus.Items.Add("Scheduled");
-            cmbFilterStatus.Items.Add("Completed");
-            cmbFilterStatus.Items.Add("Cancelled");
+            cmbStatus.Items.AddRange(new object[] { "Scheduled", "Completed", "Cancelled" });
+            cmbFilterStatus.Items.AddRange(
+                new object[] { "All Statuses", "Scheduled", "Completed", "Cancelled" });
             cmbFilterStatus.SelectedIndex = 0;
-
             dtpFilterDate.Enabled = false;
 
+            Load += AppointmentsForm_Load;
+        }
+
+        private void AppointmentsForm_Load(object? sender, EventArgs e)
+        {
+            LoadPatients();
+            LoadDoctors();
             LoadAppointments();
+            ClearInputs();
+        }
+
+        private static DataTable GetTable(string sql)
+        {
+            using var conn = Db.GetConnection();
+            using var adapter = new SqlDataAdapter(sql, conn);
+            var table = new DataTable();
+            adapter.Fill(table);
+            return table;
         }
 
         private void LoadPatients()
         {
-            using (SqlConnection con = Db.GetConnection())
+            try
             {
-                string query = "SELECT PatientID, FullName FROM Patients";
-
-                SqlDataAdapter adapter = new SqlDataAdapter(query, con);
-                DataTable table = new DataTable();
-
-                adapter.Fill(table);
-
-                cmbPatient.DataSource = table;
                 cmbPatient.DisplayMember = "FullName";
                 cmbPatient.ValueMember = "PatientID";
+                cmbPatient.DataSource = GetTable(
+                    "SELECT PatientID, FullName FROM Patients ORDER BY FullName");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not load the patients.\n" + ex.Message);
             }
         }
 
         private void LoadDoctors()
         {
-            using (SqlConnection con = Db.GetConnection())
+            try
             {
-                string query = "SELECT DoctorID, FullName FROM Doctors";
+                var table = GetTable("SELECT DoctorID, FullName FROM Doctors ORDER BY FullName");
 
-                SqlDataAdapter adapter = new SqlDataAdapter(query, con);
-                DataTable table = new DataTable();
-
-                adapter.Fill(table);
-
-                cmbDoctor.DataSource = table;
                 cmbDoctor.DisplayMember = "FullName";
                 cmbDoctor.ValueMember = "DoctorID";
+                cmbDoctor.DataSource = table;
+
+                // The filter has its own copy, with "All Doctors" at the top.
+                var filterTable = table.Copy();
+                var allRow = filterTable.NewRow();
+                allRow["DoctorID"] = 0;
+                allRow["FullName"] = "All Doctors";
+                filterTable.Rows.InsertAt(allRow, 0);
+
+                cmbFilterDoctor.DisplayMember = "FullName";
+                cmbFilterDoctor.ValueMember = "DoctorID";
+                cmbFilterDoctor.DataSource = filterTable;
             }
-        }
-        private void LoadFilterDoctors()
-        {
-            using (SqlConnection con = Db.GetConnection())
+            catch (Exception ex)
             {
-                string query = "SELECT FullName FROM Doctors";
-
-                SqlCommand cmd = new SqlCommand(query, con);
-                con.Open();
-
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
-                {
-                    cmbFilterDoctor.Items.Add(reader["FullName"].ToString());
-                }
+                MessageBox.Show("Could not load the doctors.\n" + ex.Message);
             }
         }
 
         private void LoadAppointments()
         {
-            using (SqlConnection con = Db.GetConnection())
+            try
             {
-                string query = @"
-            SELECT
-                A.AppointmentID,
-                A.PatientID,
-                P.FullName AS PatientName,
-                A.DoctorID,
-                D.FullName AS DoctorName,
-                A.AppointmentDate,
-                A.Status,
-                A.Notes
-            FROM Appointments A
-            INNER JOIN Patients P ON A.PatientID = P.PatientID
-            INNER JOIN Doctors D ON A.DoctorID = D.DoctorID";
-
-                SqlDataAdapter adapter = new SqlDataAdapter(query, con);
-                DataTable table = new DataTable();
-
-                adapter.Fill(table);
-
-                dgvAppointments.DataSource = table;
-
+                dgvAppointments.DataSource = GetTable(
+                    @"SELECT a.AppointmentID, a.PatientID, p.FullName AS PatientName,
+                             a.DoctorID, d.FullName AS DoctorName,
+                             a.AppointmentDate, a.Status, a.Notes
+                      FROM Appointments a
+                      JOIN Patients p ON p.PatientID = a.PatientID
+                      JOIN Doctors d ON d.DoctorID = a.DoctorID
+                      ORDER BY a.AppointmentDate DESC");
+                dgvAppointments.Columns["AppointmentID"]!.Visible = false;
+                dgvAppointments.Columns["PatientID"]!.Visible = false;
+                dgvAppointments.Columns["DoctorID"]!.Visible = false;
+                dgvAppointments.Columns["AppointmentDate"]!.DefaultCellStyle.Format = "dd/MM/yyyy hh:mm tt";
+                ApplyFilters();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not load the appointments.\n" + ex.Message);
             }
         }
-        private void ApplyAppointmentFilters()
+
+        private void dgvAppointments_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            DataTable table = dgvAppointments.DataSource as DataTable;
+            if (e.RowIndex < 0) return;   // the header was clicked
 
-            if (table == null)
-                return;
+            var row = (DataRowView)dgvAppointments.Rows[e.RowIndex].DataBoundItem!;
 
-            List<string> filters = new List<string>();
-
-            // Patient name search
-            string searchText = txtSearch.Text.Replace("'", "''");
-
-            if (searchText != "")
-                filters.Add($"PatientName LIKE '%{searchText}%'");
-
-            // Doctor filter
-            if (cmbFilterDoctor.SelectedIndex > 0)
-            {
-                string doctor = cmbFilterDoctor.Text.Replace("'", "''");
-                filters.Add($"DoctorName = '{doctor}'");
-            }
-
-            // Status filter
-            if (cmbFilterStatus.SelectedIndex > 0)
-            {
-                string status = cmbFilterStatus.Text.Replace("'", "''");
-                filters.Add($"Status = '{status}'");
-            }
-
-            // Date filter
-            if (chkFilterDate.Checked)
-            {
-                DateTime selectedDate = dtpFilterDate.Value.Date;
-
-                string start = selectedDate.ToString("MM/dd/yyyy");
-                string end = selectedDate.AddDays(1).ToString("MM/dd/yyyy");
-
-                filters.Add($"AppointmentDate >= #{start}# AND AppointmentDate < #{end}#");
-            }
-
-            table.DefaultView.RowFilter = string.Join(" AND ", filters);
+            selectedAppointmentId = (int)row["AppointmentID"];
+            cmbPatient.SelectedValue = row["PatientID"];
+            cmbDoctor.SelectedValue = row["DoctorID"];
+            dtpAppointmentDate.Value = (DateTime)row["AppointmentDate"];
+            cmbStatus.SelectedItem = row["Status"].ToString();
+            txtNotes.Text = row["Notes"].ToString();   // an empty note gives ""
         }
 
-        private void lblAppointmentDate_Click(object sender, EventArgs e)
+        private bool ValidateInputs()
         {
+            string error = "";
 
+            if (cmbPatient.SelectedValue == null) error = "Please choose a patient.";
+            else if (cmbDoctor.SelectedValue == null) error = "Please choose a doctor.";
+            else if (cmbStatus.SelectedItem == null) error = "Please choose a status.";
+
+            if (error == "") return true;
+
+            MessageBox.Show(error);
+            return false;
+        }
+
+        private bool IsSelected()
+        {
+            if (selectedAppointmentId != 0) return true;
+
+            MessageBox.Show("Please select an appointment first.");
+            return false;
+        }
+
+        // Add and Update send the same five values.
+        private void AddValues(SqlCommand cmd)
+        {
+            string notes = txtNotes.Text.Trim();
+
+            cmd.Parameters.AddWithValue("@patientId", cmbPatient.SelectedValue!);
+            cmd.Parameters.AddWithValue("@doctorId", cmbDoctor.SelectedValue!);
+            cmd.Parameters.AddWithValue("@date", dtpAppointmentDate.Value);
+            cmd.Parameters.AddWithValue("@status", cmbStatus.SelectedItem!);
+            cmd.Parameters.AddWithValue("@notes", notes == "" ? DBNull.Value : notes);
         }
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            if (cmbPatient.SelectedValue == null ||
-                cmbDoctor.SelectedValue == null ||
-                cmbStatus.SelectedItem == null)
-            {
-                MessageBox.Show("Please select a patient, doctor, and status.");
-                return;
-            }
+            if (!ValidateInputs()) return;
 
-            using (SqlConnection con = Db.GetConnection())
-            {
-                string query = @"INSERT INTO Appointments
-                         (PatientID, DoctorID, AppointmentDate, Status, Notes)
-                         VALUES
-                         (@PatientID, @DoctorID, @AppointmentDate, @Status, @Notes)";
-
-                SqlCommand cmd = new SqlCommand(query, con);
-
-                cmd.Parameters.AddWithValue("@PatientID", cmbPatient.SelectedValue);
-                cmd.Parameters.AddWithValue("@DoctorID", cmbDoctor.SelectedValue);
-                cmd.Parameters.AddWithValue("@AppointmentDate", dtpAppointmentDate.Value);
-                cmd.Parameters.AddWithValue("@Status", cmbStatus.SelectedItem.ToString());
-                cmd.Parameters.AddWithValue("@Notes",
-                    string.IsNullOrWhiteSpace(txtNotes.Text)
-                    ? DBNull.Value
-                    : txtNotes.Text.Trim());
-
-                con.Open();
-                cmd.ExecuteNonQuery();
-            }
-
-            MessageBox.Show("Appointment added successfully!");
-
-            LoadAppointments();
+            using var cmd = new SqlCommand(
+                @"INSERT INTO Appointments (PatientID, DoctorID, AppointmentDate, Status, Notes)
+                  VALUES (@patientId, @doctorId, @date, @status, @notes)");
+            AddValues(cmd);
+            Run(cmd, "Appointment added.");
         }
 
         private void btnUpdate_Click(object sender, EventArgs e)
         {
-            if (dgvAppointments.CurrentRow == null)
-            {
-                MessageBox.Show("Please select an appointment first.");
-                return;
-            }
+            if (!IsSelected() || !ValidateInputs()) return;
 
-            if (cmbPatient.SelectedValue == null ||
-                cmbDoctor.SelectedValue == null ||
-                cmbStatus.SelectedItem == null)
-            {
-                MessageBox.Show("Please select all required information.");
-                return;
-            }
-
-            int appointmentID = Convert.ToInt32(
-                dgvAppointments.CurrentRow.Cells["AppointmentID"].Value);
-
-            using (SqlConnection con = Db.GetConnection())
-            {
-                string query = @"UPDATE Appointments
-                         SET PatientID = @PatientID,
-                             DoctorID = @DoctorID,
-                             AppointmentDate = @AppointmentDate,
-                             Status = @Status,
-                             Notes = @Notes
-                         WHERE AppointmentID = @AppointmentID";
-
-                SqlCommand cmd = new SqlCommand(query, con);
-
-                cmd.Parameters.AddWithValue("@PatientID", cmbPatient.SelectedValue);
-                cmd.Parameters.AddWithValue("@DoctorID", cmbDoctor.SelectedValue);
-                cmd.Parameters.AddWithValue("@AppointmentDate", dtpAppointmentDate.Value);
-                cmd.Parameters.AddWithValue("@Status", cmbStatus.SelectedItem.ToString());
-                cmd.Parameters.AddWithValue("@Notes",
-                    string.IsNullOrWhiteSpace(txtNotes.Text)
-                    ? DBNull.Value
-                    : txtNotes.Text.Trim());
-                cmd.Parameters.AddWithValue("@AppointmentID", appointmentID);
-
-                con.Open();
-                cmd.ExecuteNonQuery();
-            }
-
-            MessageBox.Show("Appointment updated successfully!");
-
-            LoadAppointments();
+            using var cmd = new SqlCommand(
+                @"UPDATE Appointments
+                  SET PatientID = @patientId, DoctorID = @doctorId,
+                      AppointmentDate = @date, Status = @status, Notes = @notes
+                  WHERE AppointmentID = @id");
+            AddValues(cmd);
+            cmd.Parameters.AddWithValue("@id", selectedAppointmentId);
+            Run(cmd, "Appointment updated.");
         }
 
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            if (dgvAppointments.CurrentRow == null)
+            if (!IsSelected()) return;
+
+            var answer = MessageBox.Show(
+                "Delete this appointment?", "Confirm delete",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (answer != DialogResult.Yes) return;
+
+            using var cmd = new SqlCommand("DELETE FROM Appointments WHERE AppointmentID = @id");
+            cmd.Parameters.AddWithValue("@id", selectedAppointmentId);
+            Run(cmd, "Appointment deleted.");
+        }
+
+        // Runs an add, update or delete, then refreshes the list.
+        private void Run(SqlCommand cmd, string success)
+        {
+            try
             {
-                MessageBox.Show("Please select an appointment first.");
-                return;
-            }
-
-            int appointmentID = Convert.ToInt32(
-                dgvAppointments.CurrentRow.Cells["AppointmentID"].Value);
-
-            DialogResult result = MessageBox.Show(
-                "Are you sure you want to delete this appointment?",
-                "Confirm Deletion",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning);
-
-            if (result == DialogResult.Yes)
-            {
-                using (SqlConnection con = Db.GetConnection())
-                {
-                    string query = "DELETE FROM Appointments WHERE AppointmentID = @AppointmentID";
-
-                    SqlCommand cmd = new SqlCommand(query, con);
-                    cmd.Parameters.AddWithValue("@AppointmentID", appointmentID);
-
-                    con.Open();
-                    cmd.ExecuteNonQuery();
-                }
-
-                MessageBox.Show("Appointment deleted successfully!");
+                using var conn = Db.GetConnection();
+                cmd.Connection = conn;
+                conn.Open();
+                cmd.ExecuteNonQuery();
 
                 LoadAppointments();
+                ClearInputs();
+                MessageBox.Show(success);
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                MessageBox.Show("This appointment has a payment, so it can't be deleted.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("The operation failed.\n" + ex.Message);
             }
         }
 
         private void btnClear_Click(object sender, EventArgs e)
         {
-            if (cmbPatient.Items.Count > 0)
-                cmbPatient.SelectedIndex = 0;
+            ClearInputs();
+        }
 
-            if (cmbDoctor.Items.Count > 0)
-                cmbDoctor.SelectedIndex = 0;
-
+        private void ClearInputs()
+        {
+            selectedAppointmentId = 0;
+            cmbPatient.SelectedIndex = -1;
+            cmbDoctor.SelectedIndex = -1;
             cmbStatus.SelectedIndex = 0;
-
             dtpAppointmentDate.Value = DateTime.Now;
-
             txtNotes.Clear();
-
             dgvAppointments.ClearSelection();
         }
 
-        private void dgvAppointments_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void ApplyFilters()
         {
-            if (e.RowIndex < 0)
-                return;
+            if (dgvAppointments.DataSource is not DataTable table) return;
 
-            DataGridViewRow row = dgvAppointments.Rows[e.RowIndex];
+            var filters = new List<string>();
 
-            cmbPatient.SelectedValue = Convert.ToInt32(row.Cells["PatientID"].Value);
+            string search = txtSearch.Text.Trim();
+            if (search != "")
+                filters.Add($"PatientName LIKE '%{Db.EscapeSearch(search)}%'");
 
-            cmbDoctor.SelectedValue = Convert.ToInt32(row.Cells["DoctorID"].Value);
+            if (cmbFilterDoctor.SelectedValue is int doctorId && doctorId > 0)
+                filters.Add($"DoctorID = {doctorId}");
 
-            dtpAppointmentDate.Value = Convert.ToDateTime(
-                row.Cells["AppointmentDate"].Value);
+            if (cmbFilterStatus.SelectedIndex > 0)
+                filters.Add($"Status = '{cmbFilterStatus.SelectedItem}'");
 
-            cmbStatus.SelectedItem = row.Cells["Status"].Value.ToString();
+            if (chkFilterDate.Checked)
+            {
+                // Everything from midnight of that day up to the next midnight.
+                var day = dtpFilterDate.Value.Date;
+                string from = day.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture);
+                string to = day.AddDays(1).ToString("MM/dd/yyyy", CultureInfo.InvariantCulture);
+                filters.Add($"AppointmentDate >= #{from}# AND AppointmentDate < #{to}#");
+            }
 
-            txtNotes.Text = row.Cells["Notes"].Value == DBNull.Value
-                ? ""
-                : row.Cells["Notes"].Value.ToString();
+            table.DefaultView.RowFilter = string.Join(" AND ", filters);
         }
 
         private void txtSearch_TextChanged(object sender, EventArgs e)
         {
-            ApplyAppointmentFilters();
+            ApplyFilters();
         }
+
         private void cmbFilterDoctor_SelectedIndexChanged(object sender, EventArgs e)
         {
-            ApplyAppointmentFilters();
+            ApplyFilters();
         }
 
         private void cmbFilterStatus_SelectedIndexChanged(object sender, EventArgs e)
         {
-            ApplyAppointmentFilters();
+            ApplyFilters();
         }
 
         private void dtpFilterDate_ValueChanged(object sender, EventArgs e)
         {
-            ApplyAppointmentFilters();
+            ApplyFilters();
         }
 
         private void chkFilterDate_CheckedChanged(object sender, EventArgs e)
         {
             dtpFilterDate.Enabled = chkFilterDate.Checked;
-            ApplyAppointmentFilters();
+            ApplyFilters();
         }
+
         private void btnReset_Click(object sender, EventArgs e)
         {
             txtSearch.Clear();
-
-            cmbFilterDoctor.SelectedIndex = 0;
+            if (cmbFilterDoctor.Items.Count > 0) cmbFilterDoctor.SelectedIndex = 0;
             cmbFilterStatus.SelectedIndex = 0;
-
             chkFilterDate.Checked = false;
-
-            ApplyAppointmentFilters();
         }
 
         private void btnMainMenu_Click(object sender, EventArgs e)
         {
-            this.Close();
+            Close();
         }
     }
 }
